@@ -1,0 +1,52 @@
+# ── Python ─────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+.env
+.env.*
+*.egg-info/
+.eggs/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ── Node / Web ─────────────────────────────────────────────────────────
+node_modules/
+web/dist/
+web/.vite/
+*.tsbuildinfo
+*.local
+
+# ── OS / IDE ───────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.cursor/
+.claude/
+
+# ── Tracking & play-by-play data (NEVER commit to public repo) ─────────
+/data/raw
+/data/**/*.parquet
+/data/**/*.csv
+/data/processed_threshold_tuning/
+/data/slide_insights_cache/
+/*.parquet
+/pbp.parquet
+
+# ── Generated figures & animations ─────────────────────────────────────
+/figures/**/*.png
+/figures/**/*.gif
+!figures/.gitkeep
+
+# ── Proprietary course / competition documents (NEVER commit) ──────────
+eda_test.ipynb
+data_dictionary.pdf
+**/data_dictionary*.pdf
+fas_project.docx
+**/fas_project*.docx
