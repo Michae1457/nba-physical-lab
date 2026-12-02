@@ -1,8 +1,8 @@
-# NBA Physicality — 3D Skeletal Contact Detection & Court Telemetry
+# NBA Physical Lab — 3D Skeletal Contact Detection & Court Telemetry
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-1D4E89.svg)](https://www.python.org/downloads/)
 [![Web: React + TypeScript](https://img.shields.io/badge/web-React%20%2B%20TypeScript-C4452B.svg)](https://react.dev/)
-[![GitHub Pages](https://img.shields.io/badge/demo-GitHub%20Pages-141618.svg)](https://michae1457.github.io/nba-physicality/)
+[![GitHub Pages](https://img.shields.io/badge/demo-GitHub%20Pages-141618.svg)](https://michae1457.github.io/nba-physical-lab/)
 
 An end-to-end basketball analytics pipeline and static interactive web application for quantifying off-ball and on-ball **physicality** from **30 Hz NBA 3D optical skeletal tracking** (29 world-space anatomical joints per player) and play-by-play (PBP) event data.
 
@@ -22,7 +22,7 @@ This repository provides:
 
 ## Interactive Web App
 
-Live site (GitHub Pages): **https://michae1457.github.io/nba-physicality/**
+Live site (GitHub Pages): **https://michae1457.github.io/nba-physical-lab/**
 
 | View | Description |
 |---|---|
@@ -79,7 +79,7 @@ Adding true world-space 3D joint proximity cuts qualifying frame clutter by **44
 ## Repository Structure
 
 ```text
-nba-physicality/
+nba-physical-lab/
 ├── .github/workflows/
 │   └── deploy-pages.yml          # CI: pytest + Vite build + GitHub Pages deploy
 ├── src/

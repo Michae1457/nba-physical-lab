@@ -105,7 +105,7 @@ export function App() {
 
       <footer className="footer-note">
         <span>
-          NBA Physicality Telemetry · 3D world-space contact detection (body &lt; 3.2 ft, 3D joint &lt; 1.15 ft,
+          NBA Physical Lab · 3D world-space contact detection (body &lt; 3.2 ft, 3D joint &lt; 1.15 ft,
           speed &gt; 2.0 ft/s, 5+ frames at 30 Hz)
         </span>
         <span>Raw tracking &amp; PBP data excluded; static derived telemetry bundle only.</span>
