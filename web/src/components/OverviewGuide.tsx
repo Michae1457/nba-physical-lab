@@ -149,60 +149,47 @@ export function OverviewGuide({ overview, onNavigate }: OverviewGuideProps) {
         </div>
       </section>
 
-      {/* 2. Interactive Tab Directory */}
-      <section className="panel">
-        <div className="panel-header">
-          <div>
-            <h2 className="panel-title">Analysis Directory — What Each View Covers</h2>
-            <p className="panel-deck">
-              Navigate directly to any analytical surface below or via the top navigation bar.
-            </p>
+      {/* 2. Dataset Summary Metrics + Data Tables */}
+      <section
+        className="kpi-strip"
+        aria-label="Dataset summary"
+        style={{ marginBottom: 0, borderTop: "1px solid var(--border-hairline)" }}
+      >
+        <div className="kpi-cell">
+          <div className="kpi-label">Contact Episodes</div>
+          <div className="kpi-val">{overview.headline.totalContacts.toLocaleString()}</div>
+          <div className="kpi-note">
+            {overview.headline.contactsPerGame} per game across {overview.headline.gamesAnalyzed} games
           </div>
         </div>
-
-        <div className="two-col" style={{ gap: 14 }}>
-          {MODULES.map((m) => (
-            <div
-              key={m.id}
-              style={{
-                border: "1px solid var(--border-hairline)",
-                background: "#FAF8F4",
-                borderRadius: 2,
-                padding: "16px 18px",
-                display: "flex",
-                flexDirection: "column",
-                justifyContent: "space-between",
-                gap: 12,
-              }}
-            >
-              <div>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
-                  <span className="mono" style={{ fontSize: 11, fontWeight: 600, color: "var(--accent-terra)" }}>
-                    SECTION {m.num} · {m.subtitle.toUpperCase()}
-                  </span>
-                </div>
-                <h3 className="serif" style={{ margin: "4px 0 8px", fontSize: 21, fontWeight: 600 }}>
-                  {m.title}
-                </h3>
-                <p style={{ margin: "0 0 8px", fontSize: 13, color: "var(--ink-primary)", lineHeight: 1.5 }}>
-                  {m.analyzes}
-                </p>
-                <div style={{ fontSize: 12, color: "var(--ink-secondary)", lineHeight: 1.45 }}>
-                  <strong style={{ color: "var(--ink-primary)" }}>Key Outputs:</strong> {m.keyOutputs}
-                </div>
-              </div>
-
-              <div>
-                <button className="btn primary" onClick={() => onNavigate(m.id)}>
-                  {m.cta}
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="kpi-cell">
+          <div className="kpi-label">Median Duration</div>
+          <div className="kpi-val">{overview.headline.medianDurationS.toFixed(2)} s</div>
+          <div className="kpi-note">95th pct {overview.headline.p95DurationS.toFixed(2)} s · 30 Hz tracking</div>
+        </div>
+        <div className="kpi-cell">
+          <div className="kpi-label">PBP Foul Recall</div>
+          <div className="kpi-val" style={{ color: "var(--accent-navy)" }}>
+            {(overview.headline.foulRecall * 100).toFixed(1)}%
+          </div>
+          <div className="kpi-note">Matched within ±1.5 s &amp; player overlap</div>
+        </div>
+        <div className="kpi-cell">
+          <div className="kpi-label">Whistle Rate</div>
+          <div className="kpi-val" style={{ color: "var(--accent-terra)" }}>
+            {(overview.headline.whistleRate * 100).toFixed(1)}%
+          </div>
+          <div className="kpi-note">Share of physical contacts drawing a foul</div>
+        </div>
+        <div className="kpi-cell">
+          <div className="kpi-label">Possessions · PPP</div>
+          <div className="kpi-val">
+            {overview.headline.totalPossessions.toLocaleString()} · {overview.headline.meanPPP.toFixed(3)}
+          </div>
+          <div className="kpi-note">{overview.headline.distinctPlayers} verified players observed</div>
         </div>
       </section>
 
-      {/* 3. Tactical Breakdown + 10-Game Sample Scope */}
       <div className="two-col">
         <section className="panel">
           <div className="panel-header">
@@ -283,6 +270,59 @@ export function OverviewGuide({ overview, onNavigate }: OverviewGuideProps) {
           </div>
         </section>
       </div>
+
+      {/* 3. Interactive Tab Directory */}
+      <section className="panel">
+        <div className="panel-header">
+          <div>
+            <h2 className="panel-title">Analysis Directory — What Each View Covers</h2>
+            <p className="panel-deck">
+              Navigate directly to any analytical surface below or via the top navigation bar.
+            </p>
+          </div>
+        </div>
+
+        <div className="two-col" style={{ gap: 14 }}>
+          {MODULES.map((m) => (
+            <div
+              key={m.id}
+              style={{
+                border: "1px solid var(--border-hairline)",
+                background: "#FAF8F4",
+                borderRadius: 2,
+                padding: "16px 18px",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: 12,
+              }}
+            >
+              <div>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+                  <span className="mono" style={{ fontSize: 11, fontWeight: 600, color: "var(--accent-terra)" }}>
+                    SECTION {m.num} · {m.subtitle.toUpperCase()}
+                  </span>
+                </div>
+                <h3 className="serif" style={{ margin: "4px 0 8px", fontSize: 21, fontWeight: 600 }}>
+                  {m.title}
+                </h3>
+                <p style={{ margin: "0 0 8px", fontSize: 13, color: "var(--ink-primary)", lineHeight: 1.5 }}>
+                  {m.analyzes}
+                </p>
+                <div style={{ fontSize: 12, color: "var(--ink-secondary)", lineHeight: 1.45 }}>
+                  <strong style={{ color: "var(--ink-primary)" }}>Key Outputs:</strong> {m.keyOutputs}
+                </div>
+              </div>
+
+              <div>
+                <button className="btn primary" onClick={() => onNavigate(m.id)}>
+                  {m.cta}
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

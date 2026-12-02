@@ -80,54 +80,18 @@ export function App() {
         </nav>
       </header>
 
-      {overview && (
-        <section className="kpi-strip" aria-label="Dataset summary">
-          <div className="kpi-cell">
-            <div className="kpi-label">Contact Episodes</div>
-            <div className="kpi-val">{overview.headline.totalContacts.toLocaleString()}</div>
-            <div className="kpi-note">{overview.headline.contactsPerGame} per game across {overview.headline.gamesAnalyzed} games</div>
-          </div>
-          <div className="kpi-cell">
-            <div className="kpi-label">Median Duration</div>
-            <div className="kpi-val">{overview.headline.medianDurationS.toFixed(2)} s</div>
-            <div className="kpi-note">95th pct {overview.headline.p95DurationS.toFixed(2)} s · 30 Hz tracking</div>
-          </div>
-          <div className="kpi-cell">
-            <div className="kpi-label">PBP Foul Recall</div>
-            <div className="kpi-val" style={{ color: "var(--accent-navy)" }}>
-              {(overview.headline.foulRecall * 100).toFixed(1)}%
-            </div>
-            <div className="kpi-note">Matched within ±1.5 s &amp; player overlap</div>
-          </div>
-          <div className="kpi-cell">
-            <div className="kpi-label">Whistle Rate</div>
-            <div className="kpi-val" style={{ color: "var(--accent-terra)" }}>
-              {(overview.headline.whistleRate * 100).toFixed(1)}%
-            </div>
-            <div className="kpi-note">Share of physical contacts drawing a foul</div>
-          </div>
-          <div className="kpi-cell">
-            <div className="kpi-label">Possessions · PPP</div>
-            <div className="kpi-val">
-              {overview.headline.totalPossessions.toLocaleString()} · {overview.headline.meanPPP.toFixed(3)}
-            </div>
-            <div className="kpi-note">{overview.headline.distinctPlayers} verified players observed</div>
-          </div>
-        </section>
-      )}
-
       {err && (
-        <div className="panel" style={{ borderColor: "var(--accent-terra)", color: "var(--accent-terra)" }}>
+        <div className="panel" style={{ marginTop: 20, borderColor: "var(--accent-terra)", color: "var(--accent-terra)" }}>
           <strong>Failed to load data bundle:</strong> {err}
         </div>
       )}
 
       {!err && (!overview || !clips || !tlab || !playersTeams || !apps) && (
-        <div className="panel">Loading telemetry bundle...</div>
+        <div className="panel" style={{ marginTop: 20 }}>Loading telemetry bundle...</div>
       )}
 
       {overview && clips && tlab && playersTeams && apps && (
-        <main>
+        <main style={{ marginTop: 20 }}>
           {tab === "overview" && <OverviewGuide overview={overview} onNavigate={setTab} />}
           {tab === "film" && <FilmRoom clips={clips} />}
           {tab === "lab" && <DetectorLab data={tlab} />}
