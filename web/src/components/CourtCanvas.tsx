@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
+import type { ThemeSpec } from "../theme";
 import type { ClipFrame, FeaturedClip } from "../types";
 
 interface CourtCanvasProps {
@@ -6,6 +7,7 @@ interface CourtCanvasProps {
   frameIdx: number;
   zoomMode: "full" | "zoom";
   showSkeletons: boolean;
+  theme: ThemeSpec;
 }
 
 const BONES: [number, number][] = [
@@ -21,7 +23,7 @@ const BONES: [number, number][] = [
   [10, 12], // rHip -> rKnee
 ];
 
-export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCanvasProps) {
+export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons, theme }: CourtCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   // Compute stable zoom anchor centered on the contact episode midpoint
@@ -86,17 +88,17 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
     const scaleFt = cssW / (view.xMax - view.xMin);
 
     // Outer apron
-    ctx.fillStyle = "#E6E0D3";
+    ctx.fillStyle = theme.courtApron;
     ctx.fillRect(0, 0, cssW, cssH);
 
     // Hardwood floor
     const [flX0, flY0] = toPx(-47, 25);
     const [flX1, flY1] = toPx(47, -25);
-    ctx.fillStyle = "#F2ECE0";
+    ctx.fillStyle = theme.courtFloor;
     ctx.fillRect(flX0, flY0, flX1 - flX0, flY1 - flY0);
 
     // Subtle hardwood plank lines
-    ctx.strokeStyle = "rgba(180, 165, 138, 0.22)";
+    ctx.strokeStyle = theme.courtPlank;
     ctx.lineWidth = 1;
     for (let y = -23; y <= 23; y += 2) {
       const [, py] = toPx(0, y);
@@ -107,7 +109,7 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
     }
 
     // Paint rectangles
-    ctx.fillStyle = "#E7DEC8";
+    ctx.fillStyle = theme.courtPaint;
     const [lpX0, lpY0] = toPx(-47, 8);
     const [lpX1, lpY1] = toPx(-28, -8);
     ctx.fillRect(lpX0, lpY0, lpX1 - lpX0, lpY1 - lpY0);
@@ -117,7 +119,7 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
     ctx.fillRect(rpX0, rpY0, rpX1 - rpX0, rpY1 - rpY0);
 
     // Court markings
-    ctx.strokeStyle = "#3A3732";
+    ctx.strokeStyle = theme.courtLine;
     ctx.lineWidth = 1.4;
     ctx.strokeRect(flX0, flY0, flX1 - flX0, flY1 - flY0);
 
@@ -138,15 +140,18 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
     ctx.stroke();
 
     // Paint outlines & FT circles
+    ctx.strokeStyle = theme.courtPaintLine;
     ctx.strokeRect(lpX0, lpY0, lpX1 - lpX0, lpY1 - lpY0);
     ctx.strokeRect(rpX0, rpY0, rpX1 - rpX0, rpY1 - rpY0);
 
     // Left FT circle (solid right half, dashed left half)
     const [lfx, lfy] = toPx(-28, 0);
+    ctx.strokeStyle = theme.courtLine;
     ctx.beginPath();
     ctx.arc(lfx, lfy, 6 * scaleFt, -Math.PI / 2, Math.PI / 2);
     ctx.stroke();
     ctx.save();
+    ctx.strokeStyle = theme.courtPaintLine;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
     ctx.arc(lfx, lfy, 6 * scaleFt, Math.PI / 2, (3 * Math.PI) / 2);
@@ -155,10 +160,12 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
 
     // Right FT circle
     const [rfx, rfy] = toPx(28, 0);
+    ctx.strokeStyle = theme.courtLine;
     ctx.beginPath();
     ctx.arc(rfx, rfy, 6 * scaleFt, Math.PI / 2, (3 * Math.PI) / 2);
     ctx.stroke();
     ctx.save();
+    ctx.strokeStyle = theme.courtPaintLine;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
     ctx.arc(rfx, rfy, 6 * scaleFt, -Math.PI / 2, Math.PI / 2);
@@ -166,6 +173,7 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
     ctx.restore();
 
     // Three-point lines (straight corner lines + 23.75 ft arc around hoops at +-41.75)
+    ctx.strokeStyle = theme.courtLine;
     const cornerDx = Math.sqrt(23.75 ** 2 - 22 ** 2); // ~8.94 ft from hoop -> +-32.81
     const arcTheta = Math.asin(22 / 23.75);
 
@@ -194,6 +202,7 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
     ctx.stroke();
 
     // Restricted areas + hoops + backboards
+    ctx.strokeStyle = theme.courtPaintLine;
     ctx.beginPath();
     ctx.arc(lhx, lhy, 4 * scaleFt, -Math.PI / 2, Math.PI / 2);
     ctx.stroke();
@@ -203,7 +212,7 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
 
     // Backboards & rims
     ctx.lineWidth = 2.2;
-    ctx.strokeStyle = "#141618";
+    ctx.strokeStyle = theme.courtBackboard;
     const [lbx, lby0] = toPx(-43, 3);
     const [, lby1] = toPx(-43, -3);
     ctx.beginPath();
@@ -218,7 +227,7 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
     ctx.lineTo(rbx, rby1);
     ctx.stroke();
 
-    ctx.strokeStyle = "#C4452B";
+    ctx.strokeStyle = theme.courtRim;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(lhx, lhy, Math.max(3, 0.75 * scaleFt), 0, Math.PI * 2);
@@ -249,8 +258,8 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
       ctx.stroke();
       ctx.restore();
     };
-    drawTrail(clip.playerA.id, "#1D4E89");
-    drawTrail(clip.playerB.id, "#C4452B");
+    drawTrail(clip.playerA.id, theme.accentSecondary);
+    drawTrail(clip.playerB.id, theme.accentPrimary);
 
     // Highlight contact ring if inContact
     const pA = cur.players.find((p) => p[0] === clip.playerA.id);
@@ -258,8 +267,8 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
     if (pA && pB && cur.inContact) {
       const [mx, my] = toPx(0.5 * (pA[2] + pB[2]), 0.5 * (pA[3] + pB[3]));
       ctx.save();
-      ctx.fillStyle = "rgba(196, 69, 43, 0.16)";
-      ctx.strokeStyle = "#C4452B";
+      ctx.fillStyle = theme.contactHaloFill;
+      ctx.strokeStyle = theme.accentPrimary;
       ctx.lineWidth = 1.8;
       ctx.setLineDash([4, 3]);
       ctx.beginPath();
@@ -276,27 +285,30 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
       const isActor = pid === clip.playerA.id || pid === clip.playerB.id;
       const isA = pid === clip.playerA.id;
       const fill = isA
-        ? "#1D4E89"
+        ? theme.accentSecondary
         : pid === clip.playerB.id
-          ? "#C4452B"
+          ? theme.accentPrimary
           : teamSide === 0
-            ? "#5B7FA8"
-            : "#D48370";
+            ? theme.teamHomeOther
+            : theme.teamAwayOther;
+
+      const darkLabel =
+        (theme.id === "chalkboard" && isActor) || (theme.id === "arena" && isA);
 
       ctx.save();
-      ctx.globalAlpha = isActor ? 1.0 : 0.75;
+      ctx.globalAlpha = isActor ? 1.0 : 0.78;
       ctx.fillStyle = fill;
       ctx.beginPath();
       ctx.arc(px, py, isActor ? discR * 1.15 : discR, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.lineWidth = isActor ? 2 : 1;
-      ctx.strokeStyle = "#FFFFFF";
+      ctx.strokeStyle = theme.id === "arena" || theme.id === "chalkboard" ? theme.courtFloor : "#FFFFFF";
       ctx.stroke();
 
       const jersey = clip.roster[String(pid)]?.jersey || "";
       if (jersey) {
-        ctx.fillStyle = "#FFFFFF";
+        ctx.fillStyle = darkLabel ? "#0B0F17" : "#FFFFFF";
         ctx.font = `600 ${Math.max(8.5, Math.round(discR * 0.95))}px "IBM Plex Mono", monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -327,7 +339,7 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
         ctx.stroke();
       }
       // Draw wrists and head dots
-      ctx.fillStyle = "#141618";
+      ctx.fillStyle = theme.inkPrimary;
       for (const jIdx of [0, 7, 8]) {
         const pt = joints[jIdx];
         if (!pt || pt[0] == null || pt[1] == null) continue;
@@ -339,8 +351,8 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
       ctx.restore();
     };
 
-    drawSkel(cur.skelA, "#102C4E");
-    drawSkel(cur.skelB, "#8A2411");
+    drawSkel(cur.skelA, theme.skelA);
+    drawSkel(cur.skelB, theme.skelB);
 
     // Draw basketball
     if (cur.ball) {
@@ -348,8 +360,8 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
       const bz = cur.ball[2] ?? 4;
       const br = Math.max(4.5, (0.42 + Math.min(bz, 12) * 0.02) * scaleFt);
       ctx.save();
-      ctx.fillStyle = "#D96B27";
-      ctx.strokeStyle = "#141618";
+      ctx.fillStyle = "#E06D22";
+      ctx.strokeStyle = theme.inkPrimary;
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.arc(bx, by, br, 0, Math.PI * 2);
@@ -359,7 +371,7 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons }: CourtCa
     }
 
     ctx.restore();
-  }, [clip, frameIdx, zoomMode, showSkeletons, zoomBox]);
+  }, [clip, frameIdx, zoomMode, showSkeletons, zoomBox, theme]);
 
   return (
     <canvas

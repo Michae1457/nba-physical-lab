@@ -1,8 +1,10 @@
+import type { ThemeSpec } from "../theme";
 import type { ApplicationsData, OverviewData } from "../types";
 
 interface OfficiatingValueProps {
   apps: ApplicationsData;
   overview: OverviewData;
+  theme: ThemeSpec;
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -33,12 +35,14 @@ function HorizontalRateBars({
   title,
   rows,
   maxRate = 0.14,
-  accent = "#C4452B",
+  accent,
+  trackColor,
 }: {
   title: string;
   rows: { label: string; rate: number; n: number; whistles: number }[];
   maxRate?: number;
-  accent?: string;
+  accent: string;
+  trackColor: string;
 }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
@@ -55,7 +59,7 @@ function HorizontalRateBars({
                 <strong style={{ color: "var(--ink-primary)" }}>{(r.rate * 100).toFixed(2)}%</strong> ({r.whistles}/{r.n})
               </span>
             </div>
-            <div style={{ height: 9, background: "#EBE6DC", borderRadius: 1, overflow: "hidden" }}>
+            <div style={{ height: 9, background: trackColor, borderRadius: 1, overflow: "hidden" }}>
               <div style={{ width: `${wPct}%`, height: "100%", background: accent }} />
             </div>
           </div>
@@ -65,7 +69,7 @@ function HorizontalRateBars({
   );
 }
 
-export function OfficiatingValue({ apps, overview }: OfficiatingValueProps) {
+export function OfficiatingValue({ apps, overview, theme }: OfficiatingValueProps) {
   const { referee, load, possessionValue } = apps;
 
   const byTypeRows = [...referee.byType]
@@ -135,9 +139,27 @@ export function OfficiatingValue({ apps, overview }: OfficiatingValueProps) {
         </div>
 
         <div className="three-col" style={{ gap: 22 }}>
-          <HorizontalRateBars title="By Tactical Context" rows={byTypeRows} maxRate={0.13} accent="#C4452B" />
-          <HorizontalRateBars title="By Pre-Contact Closing Speed" rows={byClosingRows} maxRate={0.13} accent="#1D4E89" />
-          <HorizontalRateBars title="By Ball Proximity & 3D Zone" rows={byContextRows} maxRate={0.13} accent="#B45309" />
+          <HorizontalRateBars
+            title="By Tactical Context"
+            rows={byTypeRows}
+            maxRate={0.13}
+            accent={theme.accentPrimary}
+            trackColor={theme.barTrack}
+          />
+          <HorizontalRateBars
+            title="By Pre-Contact Closing Speed"
+            rows={byClosingRows}
+            maxRate={0.13}
+            accent={theme.accentSecondary}
+            trackColor={theme.barTrack}
+          />
+          <HorizontalRateBars
+            title="By Ball Proximity & 3D Zone"
+            rows={byContextRows}
+            maxRate={0.13}
+            accent={theme.accentTertiary}
+            trackColor={theme.barTrack}
+          />
         </div>
       </section>
 
@@ -165,17 +187,17 @@ export function OfficiatingValue({ apps, overview }: OfficiatingValueProps) {
                 width: "100%",
                 height: "auto",
                 display: "block",
-                background: "#FAF8F4",
+                background: theme.chartBg,
                 border: "1px solid var(--border-hairline)",
                 borderRadius: 2,
               }}
             >
               {/* Zero vertical line */}
-              <line x1={fxPx(0)} x2={fxPx(0)} y1={16} y2={fh - 28} stroke="#141618" strokeDasharray="3,3" strokeWidth={1.3} />
+              <line x1={fxPx(0)} x2={fxPx(0)} y1={16} y2={fh - 28} stroke={theme.inkPrimary} strokeDasharray="3,3" strokeWidth={1.3} />
               {[-0.3, -0.15, 0, 0.15, 0.3].map((tk) => (
                 <g key={tk}>
-                  <line x1={fxPx(tk)} x2={fxPx(tk)} y1={16} y2={fh - 28} stroke="#E7E2D8" />
-                  <text x={fxPx(tk)} y={fh - 10} fontSize={10} textAnchor="middle" fontFamily="IBM Plex Mono" fill="#585E66">
+                  <line x1={fxPx(tk)} x2={fxPx(tk)} y1={16} y2={fh - 28} stroke={theme.gridLine} />
+                  <text x={fxPx(tk)} y={fh - 10} fontSize={10} textAnchor="middle" fontFamily="IBM Plex Mono" fill={theme.axisText}>
                     {tk > 0 ? `+${tk.toFixed(2)}` : tk.toFixed(2)}
                   </text>
                 </g>
@@ -188,10 +210,10 @@ export function OfficiatingValue({ apps, overview }: OfficiatingValueProps) {
                 const pl = tr.placebo;
                 return (
                   <g key={tk}>
-                    <text x={12} y={y + 4} fontSize={11.5} fontWeight={600} fill="#141618">
+                    <text x={12} y={y + 4} fontSize={11.5} fontWeight={600} fill={theme.inkPrimary}>
                       {TREAT_LABELS[tk] ?? tk}
                     </text>
-                    {/* Placebo diamond & CI (light gray) */}
+                    {/* Placebo diamond & CI (muted) */}
                     {pl.ci_low != null && pl.ci_high != null && pl.ate != null && (
                       <>
                         <line
@@ -199,10 +221,10 @@ export function OfficiatingValue({ apps, overview }: OfficiatingValueProps) {
                           x2={fxPx(pl.ci_high)}
                           y1={y + 8}
                           y2={y + 8}
-                          stroke="#A6A095"
+                          stroke={theme.axisText}
                           strokeWidth={1.5}
                         />
-                        <circle cx={fxPx(pl.ate)} cy={y + 8} r={3} fill="#A6A095" />
+                        <circle cx={fxPx(pl.ate)} cy={y + 8} r={3} fill={theme.axisText} />
                       </>
                     )}
                     {/* Matched ATT & 95% CI */}
@@ -213,10 +235,10 @@ export function OfficiatingValue({ apps, overview }: OfficiatingValueProps) {
                           x2={fxPx(m.ci_high)}
                           y1={y - 2}
                           y2={y - 2}
-                          stroke="#C4452B"
+                          stroke={theme.accentPrimary}
                           strokeWidth={2.4}
                         />
-                        <circle cx={fxPx(m.ate)} cy={y - 2} r={4.5} fill="#C4452B" />
+                        <circle cx={fxPx(m.ate)} cy={y - 2} r={4.5} fill={theme.accentPrimary} />
                       </>
                     )}
                   </g>
@@ -224,7 +246,7 @@ export function OfficiatingValue({ apps, overview }: OfficiatingValueProps) {
               })}
             </svg>
             <div className="mono" style={{ fontSize: 11, color: "var(--ink-secondary)", marginTop: 6 }}>
-              Terracotta: Matched ATT (95% Bootstrap CI) · Gray: Within-Period Placebo Shuffle
+              Accent: Matched ATT (95% Bootstrap CI) · Muted: Within-Period Placebo Shuffle
             </div>
           </div>
 

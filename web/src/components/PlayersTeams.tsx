@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
+import type { ThemeSpec } from "../theme";
 import type { PlayerRecord, PlayersTeamsData } from "../types";
 
 interface PlayersTeamsProps {
   data: PlayersTeamsData;
+  theme: ThemeSpec;
 }
 
 type SortKey =
@@ -17,10 +19,10 @@ type SortKey =
   | "avgDefDispFt"
   | "avgRebLeverage";
 
-function PctBar({ pct }: { pct: number | null }) {
+function PctBar({ pct, theme }: { pct: number | null; theme: ThemeSpec }) {
   if (pct == null || !Number.isFinite(pct)) return <span className="mono" style={{ color: "var(--ink-muted)" }}>—</span>;
   const clamped = Math.max(0, Math.min(100, pct));
-  const fill = clamped >= 75 ? "#C4452B" : clamped >= 40 ? "#1D4E89" : "#9AA0A6";
+  const fill = clamped >= 75 ? theme.accentPrimary : clamped >= 40 ? theme.accentSecondary : theme.axisText;
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
       <span className="pct-bar-track">
@@ -33,13 +35,12 @@ function PctBar({ pct }: { pct: number | null }) {
   );
 }
 
-const POS_COLOR: Record<string, string> = {
-  G: "#1D4E89",
-  F: "#C4452B",
-  C: "#B45309",
-};
-
-export function PlayersTeams({ data }: PlayersTeamsProps) {
+export function PlayersTeams({ data, theme }: PlayersTeamsProps) {
+  const POS_COLOR: Record<string, string> = {
+    G: theme.posG,
+    F: theme.posF,
+    C: theme.posC,
+  };
   const [viewMode, setViewMode] = useState<"players" | "teams">("players");
   const [search, setSearch] = useState<string>("");
   const [posFilter, setPosFilter] = useState<string>("ALL");
@@ -207,7 +208,7 @@ export function PlayersTeams({ data }: PlayersTeamsProps) {
               <div
                 className="two-col"
                 style={{
-                  background: "#FAF8F4",
+                  background: "var(--bg-inset)",
                   border: "1px solid var(--border-strong)",
                   padding: 14,
                   borderRadius: 2,
@@ -281,7 +282,7 @@ export function PlayersTeams({ data }: PlayersTeamsProps) {
                   width: "100%",
                   height: "auto",
                   display: "block",
-                  background: "#FAF8F4",
+                  background: theme.chartBg,
                   border: "1px solid var(--border-hairline)",
                   borderRadius: 2,
                 }}
@@ -291,8 +292,8 @@ export function PlayersTeams({ data }: PlayersTeamsProps) {
                   const yy = yPx(yv);
                   return (
                     <g key={f}>
-                      <line x1={padL} x2={W - padR} y1={yy} y2={yy} stroke="#E7E2D8" />
-                      <text x={padL - 6} y={yy + 3} fontSize={10} textAnchor="end" fontFamily="IBM Plex Mono" fill="#848A91">
+                      <line x1={padL} x2={W - padR} y1={yy} y2={yy} stroke={theme.gridLine} />
+                      <text x={padL - 6} y={yy + 3} fontSize={10} textAnchor="end" fontFamily="IBM Plex Mono" fill={theme.axisText}>
                         {yv.toFixed(1)}
                       </text>
                     </g>
@@ -303,8 +304,8 @@ export function PlayersTeams({ data }: PlayersTeamsProps) {
                   const xx = xPx(xv);
                   return (
                     <g key={f}>
-                      <line x1={xx} x2={xx} y1={padT} y2={padT + ph} stroke="#E7E2D8" />
-                      <text x={xx} y={H - 12} fontSize={10} textAnchor="middle" fontFamily="IBM Plex Mono" fill="#848A91">
+                      <line x1={xx} x2={xx} y1={padT} y2={padT + ph} stroke={theme.gridLine} />
+                      <text x={xx} y={H - 12} fontSize={10} textAnchor="middle" fontFamily="IBM Plex Mono" fill={theme.axisText}>
                         {xv.toFixed(1)}
                       </text>
                     </g>
@@ -315,7 +316,7 @@ export function PlayersTeams({ data }: PlayersTeamsProps) {
                   const cx = xPx(Number(p[xAxis]));
                   const cy = yPx(Number(p[yAxis]));
                   const isSel = compareIds.includes(p.personId);
-                  const col = POS_COLOR[p.positionGroup] ?? "#585E66";
+                  const col = POS_COLOR[p.positionGroup] ?? theme.axisText;
                   return (
                     <circle
                       key={p.personId}
@@ -323,8 +324,8 @@ export function PlayersTeams({ data }: PlayersTeamsProps) {
                       cy={cy}
                       r={isSel ? 6.5 : hoverPid === p.personId ? 6 : 4.2}
                       fill={col}
-                      fillOpacity={isSel || hoverPid === p.personId ? 1 : 0.72}
-                      stroke={isSel ? "#141618" : "#FFFFFF"}
+                      fillOpacity={isSel || hoverPid === p.personId ? 1 : 0.78}
+                      stroke={isSel ? theme.inkPrimary : theme.chartBg}
                       strokeWidth={isSel ? 2 : 1}
                       style={{ cursor: "pointer" }}
                       onMouseEnter={() => setHoverPid(p.personId)}
@@ -359,7 +360,7 @@ export function PlayersTeams({ data }: PlayersTeamsProps) {
                           fontSize={9.5}
                           fontFamily="Plus Jakarta Sans"
                           fontWeight={600}
-                          fill="#141618"
+                          fill={theme.inkPrimary}
                           pointerEvents="none"
                         >
                           {p.name.split(" ").slice(-1)[0]}
@@ -414,10 +415,10 @@ export function PlayersTeams({ data }: PlayersTeamsProps) {
                         <td className="num" style={{ fontWeight: 600 }}>
                           {p.physicalityScore != null ? p.physicalityScore.toFixed(2) : "—"}
                         </td>
-                        <td><PctBar pct={p.pctScreen} /></td>
-                        <td><PctBar pct={p.pctSeparation} /></td>
-                        <td><PctBar pct={p.pctDisplacement} /></td>
-                        <td><PctBar pct={p.pctRebound} /></td>
+                        <td><PctBar pct={p.pctScreen} theme={theme} /></td>
+                        <td><PctBar pct={p.pctSeparation} theme={theme} /></td>
+                        <td><PctBar pct={p.pctDisplacement} theme={theme} /></td>
+                        <td><PctBar pct={p.pctRebound} theme={theme} /></td>
                       </tr>
                     );
                   })}

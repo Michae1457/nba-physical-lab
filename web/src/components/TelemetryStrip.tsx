@@ -1,12 +1,14 @@
+import type { ThemeSpec } from "../theme";
 import type { FeaturedClip } from "../types";
 
 interface TelemetryStripProps {
   clip: FeaturedClip;
   frameIdx: number;
+  theme: ThemeSpec;
   onSelectFrame: (idx: number) => void;
 }
 
-export function TelemetryStrip({ clip, frameIdx, onSelectFrame }: TelemetryStripProps) {
+export function TelemetryStrip({ clip, frameIdx, theme, onSelectFrame }: TelemetryStripProps) {
   const frames = clip.frames;
   if (frames.length < 2) return null;
 
@@ -95,7 +97,7 @@ export function TelemetryStrip({ clip, frameIdx, onSelectFrame }: TelemetryStrip
           width: "100%",
           height: "auto",
           display: "block",
-          background: "#FAF8F4",
+          background: theme.chartBg,
           border: "1px solid var(--border-hairline)",
           borderRadius: 2,
           cursor: "crosshair",
@@ -109,28 +111,28 @@ export function TelemetryStrip({ clip, frameIdx, onSelectFrame }: TelemetryStrip
               y={t1Top}
               width={Math.max(2, cEnd - cStart)}
               height={t1H}
-              fill="rgba(196, 69, 43, 0.10)"
+              fill={theme.contactHaloFill}
             />
             <rect
               x={cStart}
               y={t2Top}
               width={Math.max(2, cEnd - cStart)}
               height={t2H}
-              fill="rgba(196, 69, 43, 0.10)"
+              fill={theme.contactHaloFill}
             />
           </>
         )}
 
         {/* Track 1: Distances */}
-        <text x={padL} y={12} fontSize={10} fontFamily="IBM Plex Mono" fill="#585E66">
+        <text x={padL} y={12} fontSize={10} fontFamily="IBM Plex Mono" fill={theme.axisText}>
           PROXIMITY (FT) — SOLID: 3D JOINT · DASHED: BODY CENTER · RULES: 1.15 / 3.20 FT
         </text>
         {[0, 3, 6].map((tick) => {
           const y = yMap(tick, 0, 7, t1Top, t1H);
           return (
             <g key={`d-${tick}`}>
-              <line x1={padL} x2={padL + plotW} y1={y} y2={y} stroke="#E7E2D8" strokeWidth={1} />
-              <text x={padL - 6} y={y + 3} fontSize={9.5} textAnchor="end" fontFamily="IBM Plex Mono" fill="#848A91">
+              <line x1={padL} x2={padL + plotW} y1={y} y2={y} stroke={theme.gridLine} strokeWidth={1} />
+              <text x={padL - 6} y={y + 3} fontSize={9.5} textAnchor="end" fontFamily="IBM Plex Mono" fill={theme.axisText}>
                 {tick}
               </text>
             </g>
@@ -142,7 +144,7 @@ export function TelemetryStrip({ clip, frameIdx, onSelectFrame }: TelemetryStrip
           x2={padL + plotW}
           y1={yMap(1.15, 0, 7, t1Top, t1H)}
           y2={yMap(1.15, 0, 7, t1Top, t1H)}
-          stroke="#C4452B"
+          stroke={theme.accentPrimary}
           strokeDasharray="3,3"
           strokeWidth={1}
           opacity={0.75}
@@ -152,7 +154,7 @@ export function TelemetryStrip({ clip, frameIdx, onSelectFrame }: TelemetryStrip
           x2={padL + plotW}
           y1={yMap(3.2, 0, 7, t1Top, t1H)}
           y2={yMap(3.2, 0, 7, t1Top, t1H)}
-          stroke="#1D4E89"
+          stroke={theme.accentSecondary}
           strokeDasharray="3,3"
           strokeWidth={1}
           opacity={0.65}
@@ -160,27 +162,27 @@ export function TelemetryStrip({ clip, frameIdx, onSelectFrame }: TelemetryStrip
         <path
           d={makePath(frames.map((f) => f.bodyDist), 0, 7, t1Top, t1H)}
           fill="none"
-          stroke="#1D4E89"
+          stroke={theme.accentSecondary}
           strokeWidth={1.6}
           strokeDasharray="4,2"
         />
         <path
           d={makePath(frames.map((f) => f.jointDist), 0, 7, t1Top, t1H)}
           fill="none"
-          stroke="#C4452B"
+          stroke={theme.accentPrimary}
           strokeWidth={2.1}
         />
 
         {/* Track 2: Speeds & Approach */}
-        <text x={padL} y={106} fontSize={10} fontFamily="IBM Plex Mono" fill="#585E66">
-          30 HZ SPEED (FT/S) — NAVY: PLAYER A · TERRA: PLAYER B · GRAY: CLOSING RATE
+        <text x={padL} y={106} fontSize={10} fontFamily="IBM Plex Mono" fill={theme.axisText}>
+          30 HZ SPEED (FT/S) — PLAYER A · PLAYER B · MUTED: CLOSING RATE
         </text>
         {[0, 10, 20].map((tick) => {
           const y = yMap(tick, -5, 22, t2Top, t2H);
           return (
             <g key={`s-${tick}`}>
-              <line x1={padL} x2={padL + plotW} y1={y} y2={y} stroke="#E7E2D8" strokeWidth={1} />
-              <text x={padL - 6} y={y + 3} fontSize={9.5} textAnchor="end" fontFamily="IBM Plex Mono" fill="#848A91">
+              <line x1={padL} x2={padL + plotW} y1={y} y2={y} stroke={theme.gridLine} strokeWidth={1} />
+              <text x={padL - 6} y={y + 3} fontSize={9.5} textAnchor="end" fontFamily="IBM Plex Mono" fill={theme.axisText}>
                 {tick}
               </text>
             </g>
@@ -189,19 +191,19 @@ export function TelemetryStrip({ clip, frameIdx, onSelectFrame }: TelemetryStrip
         <path
           d={makePath(frames.map((f) => f.approach), -5, 22, t2Top, t2H)}
           fill="none"
-          stroke="#848A91"
+          stroke={theme.axisText}
           strokeWidth={1.3}
         />
         <path
           d={makePath(frames.map((f) => f.speedA), -5, 22, t2Top, t2H)}
           fill="none"
-          stroke="#1D4E89"
+          stroke={theme.accentSecondary}
           strokeWidth={1.8}
         />
         <path
           d={makePath(frames.map((f) => f.speedB), -5, 22, t2Top, t2H)}
           fill="none"
-          stroke="#C4452B"
+          stroke={theme.accentPrimary}
           strokeWidth={1.8}
         />
 
@@ -211,7 +213,7 @@ export function TelemetryStrip({ clip, frameIdx, onSelectFrame }: TelemetryStrip
           x2={playheadX}
           y1={t1Top - 2}
           y2={t2Top + t2H + 2}
-          stroke="#141618"
+          stroke={theme.inkPrimary}
           strokeWidth={1.6}
         />
       </svg>

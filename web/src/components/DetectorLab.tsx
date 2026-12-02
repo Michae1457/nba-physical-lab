@@ -1,8 +1,10 @@
 import { useMemo, useState } from "react";
+import type { ThemeSpec } from "../theme";
 import type { HistogramData, SweepCell, ThresholdLabData } from "../types";
 
 interface DetectorLabProps {
   data: ThresholdLabData;
+  theme: ThemeSpec;
 }
 
 function HistogramSvg({
@@ -12,6 +14,7 @@ function HistogramSvg({
   thresh,
   direction,
   accent,
+  theme,
 }: {
   title: string;
   unit: string;
@@ -19,6 +22,7 @@ function HistogramSvg({
   thresh: number;
   direction: "below" | "above";
   accent: string;
+  theme: ThemeSpec;
 }) {
   const W = 380;
   const H = 175;
@@ -66,7 +70,7 @@ function HistogramSvg({
               y={padT + ph - bh}
               width={Math.max(1, x1 - x0 - 1)}
               height={bh}
-              fill={active ? accent : "#DCD5C7"}
+              fill={active ? accent : theme.barMuted}
               opacity={active ? 0.85 : 0.7}
             />
           );
@@ -76,7 +80,7 @@ function HistogramSvg({
           x2={W - padR}
           y1={padT + ph}
           y2={padT + ph}
-          stroke="#585E66"
+          stroke={theme.axisText}
           strokeWidth={1}
         />
         <line
@@ -84,7 +88,7 @@ function HistogramSvg({
           x2={xPx(thresh)}
           y1={padT}
           y2={padT + ph}
-          stroke="#141618"
+          stroke={theme.inkPrimary}
           strokeWidth={1.8}
           strokeDasharray="3,2"
         />
@@ -96,7 +100,7 @@ function HistogramSvg({
             textAnchor={idx === 0 ? "start" : idx === 2 ? "end" : "middle"}
             fontSize={10}
             fontFamily="IBM Plex Mono"
-            fill="#585E66"
+            fill={theme.axisText}
           >
             {tk.toFixed(1)}
           </text>
@@ -106,7 +110,7 @@ function HistogramSvg({
   );
 }
 
-export function DetectorLab({ data }: DetectorLabProps) {
+export function DetectorLab({ data, theme }: DetectorLabProps) {
   const bodyOpts = useMemo(() => [...new Set(data.sweepGrid.map((r) => r.body))].sort((a, b) => a - b), [data]);
   const jointOpts = useMemo(() => [...new Set(data.sweepGrid.map((r) => r.joint))].sort((a, b) => a - b), [data]);
   const speedOpts = useMemo(() => [...new Set(data.sweepGrid.map((r) => r.speed))].sort((a, b) => a - b), [data]);
@@ -133,20 +137,28 @@ export function DetectorLab({ data }: DetectorLabProps) {
     );
   }, [data.sweepGrid, speedT, usePace]);
 
+  const isDark = theme.id === "arena" || theme.id === "chalkboard";
+
   // Color scale for heatmap
   const cellColor = (cell: SweepCell | undefined) => {
-    if (!cell) return "#EFECE4";
+    if (!cell) return theme.barTrack;
     if (heatMetric === "manualF1") {
       const t = Math.max(0, Math.min(1, (cell.manualF1 - 0.65) / 0.35));
-      return `rgba(29, 78, 137, ${0.15 + t * 0.78})`;
+      return isDark
+        ? `rgba(56, 189, 248, ${0.12 + t * 0.52})`
+        : `rgba(29, 78, 137, ${0.15 + t * 0.78})`;
     }
     if (heatMetric === "foulRecall") {
       const t = Math.max(0, Math.min(1, (cell.foulRecall - 0.5) / 0.45));
-      return `rgba(196, 69, 43, ${0.15 + t * 0.78})`;
+      return isDark
+        ? `rgba(255, 90, 54, ${0.14 + t * 0.56})`
+        : `rgba(196, 69, 43, ${0.15 + t * 0.78})`;
     }
     const maxN = Math.max(1, ...sliceRows.map((r) => r.nContacts));
     const t = cell.nContacts / maxN;
-    return `rgba(20, 22, 24, ${0.08 + t * 0.65})`;
+    return isDark
+      ? `rgba(238, 242, 246, ${0.08 + t * 0.36})`
+      : `rgba(20, 22, 24, ${0.08 + t * 0.65})`;
   };
 
   return (
@@ -318,7 +330,8 @@ export function DetectorLab({ data }: DetectorLabProps) {
             hist={data.distributions.bodyDist}
             thresh={bodyT}
             direction="below"
-            accent="#1D4E89"
+            accent={theme.accentSecondary}
+            theme={theme}
           />
           <HistogramSvg
             title="3D World Joint Min Distance"
@@ -326,7 +339,8 @@ export function DetectorLab({ data }: DetectorLabProps) {
             hist={data.distributions.jointDist}
             thresh={jointT}
             direction="below"
-            accent="#C4452B"
+            accent={theme.accentPrimary}
+            theme={theme}
           />
           <HistogramSvg
             title="30 Hz Player Speed"
@@ -334,7 +348,8 @@ export function DetectorLab({ data }: DetectorLabProps) {
             hist={data.distributions.speed}
             thresh={speedT}
             direction="above"
-            accent="#585E66"
+            accent={theme.accentTertiary}
+            theme={theme}
           />
         </div>
       </section>
@@ -402,13 +417,14 @@ export function DetectorLab({ data }: DetectorLabProps) {
                         style={{
                           cursor: "pointer",
                           background: cellColor(cell),
-                          border: isSel ? "2px solid #141618" : "1px solid #FFFFFF",
+                          border: isSel ? `2px solid ${theme.inkPrimary}` : `1px solid ${theme.chartBg}`,
                           fontWeight: isSel ? 700 : 500,
-                          color:
-                            cell &&
-                            ((heatMetric === "manualF1" && cell.manualF1 > 0.85) ||
-                              (heatMetric === "foulRecall" && cell.foulRecall > 0.72) ||
-                              (heatMetric === "nContacts" && cell.nContacts > 1400))
+                          color: isDark
+                            ? theme.inkPrimary
+                            : cell &&
+                                ((heatMetric === "manualF1" && cell.manualF1 > 0.85) ||
+                                  (heatMetric === "foulRecall" && cell.foulRecall > 0.72) ||
+                                  (heatMetric === "nContacts" && cell.nContacts > 1400))
                               ? "#FFFFFF"
                               : "#141618",
                         }}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { ThemeSpec } from "../theme";
 import type { FeaturedClip } from "../types";
 import { CourtCanvas } from "./CourtCanvas";
 import { TelemetryStrip } from "./TelemetryStrip";
@@ -21,9 +22,10 @@ const ZONE_LABELS: Record<string, string> = {
 
 interface FilmRoomProps {
   clips: FeaturedClip[];
+  theme: ThemeSpec;
 }
 
-export function FilmRoom({ clips }: FilmRoomProps) {
+export function FilmRoom({ clips, theme }: FilmRoomProps) {
   const [typeFilter, setTypeFilter] = useState<string>("ALL");
   const [whistleFilter, setWhistleFilter] = useState<string>("ALL");
   const [selectedId, setSelectedId] = useState<string>(clips[0]?.id ?? "");
@@ -157,6 +159,7 @@ export function FilmRoom({ clips }: FilmRoomProps) {
           frameIdx={frameIdx}
           zoomMode={zoomMode}
           showSkeletons={showSkeletons}
+          theme={theme}
         />
 
         {/* Playback Controls */}
@@ -220,6 +223,7 @@ export function FilmRoom({ clips }: FilmRoomProps) {
         <TelemetryStrip
           clip={activeClip}
           frameIdx={frameIdx}
+          theme={theme}
           onSelectFrame={(idx) => {
             setPlaying(false);
             setFrameIdx(idx);

@@ -4,6 +4,7 @@ import { FilmRoom } from "./components/FilmRoom";
 import { OfficiatingValue } from "./components/OfficiatingValue";
 import { OverviewGuide, type AppTabId } from "./components/OverviewGuide";
 import { PlayersTeams } from "./components/PlayersTeams";
+import { THEME_ORDER, THEMES, type ThemeId } from "./theme";
 import type {
   ApplicationsData,
   FeaturedClip,
@@ -22,12 +23,23 @@ const TABS: { id: AppTabId; label: string }[] = [
 
 export function App() {
   const [tab, setTab] = useState<AppTabId>("overview");
+  const [themeId, setThemeId] = useState<ThemeId>(() => {
+    const saved = window.localStorage.getItem("nba_phys_theme") as ThemeId | null;
+    return saved && saved in THEMES ? saved : "editorial";
+  });
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [clips, setClips] = useState<FeaturedClip[] | null>(null);
   const [tlab, setTlab] = useState<ThresholdLabData | null>(null);
   const [playersTeams, setPlayersTeams] = useState<PlayersTeamsData | null>(null);
   const [apps, setApps] = useState<ApplicationsData | null>(null);
   const [err, setErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = themeId;
+    window.localStorage.setItem("nba_phys_theme", themeId);
+  }, [themeId]);
+
+  const theme = THEMES[themeId];
 
   useEffect(() => {
     const base = import.meta.env.BASE_URL || "./";
@@ -67,17 +79,32 @@ export function App() {
           </span>
         </div>
 
-        <nav className="nav-tabs" aria-label="Primary sections">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              className={`nav-tab ${tab === t.id ? "active" : ""}`}
-              onClick={() => setTab(t.id)}
-            >
-              {t.label}
-            </button>
-          ))}
-        </nav>
+        <div className="masthead-right">
+          <div className="theme-switcher" role="group" aria-label="Visual style">
+            {THEME_ORDER.map((id) => (
+              <button
+                key={id}
+                className={`theme-pill ${themeId === id ? "active" : ""}`}
+                onClick={() => setThemeId(id)}
+                title={THEMES[id].shortDesc}
+              >
+                {THEMES[id].label}
+              </button>
+            ))}
+          </div>
+
+          <nav className="nav-tabs" aria-label="Primary sections">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                className={`nav-tab ${tab === t.id ? "active" : ""}`}
+                onClick={() => setTab(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </nav>
+        </div>
       </header>
 
       {err && (
@@ -93,10 +120,10 @@ export function App() {
       {overview && clips && tlab && playersTeams && apps && (
         <main style={{ marginTop: 20 }}>
           {tab === "overview" && <OverviewGuide overview={overview} onNavigate={setTab} />}
-          {tab === "film" && <FilmRoom clips={clips} />}
-          {tab === "lab" && <DetectorLab data={tlab} />}
-          {tab === "players" && <PlayersTeams data={playersTeams} />}
-          {tab === "officiating" && <OfficiatingValue apps={apps} overview={overview} />}
+          {tab === "film" && <FilmRoom clips={clips} theme={theme} />}
+          {tab === "lab" && <DetectorLab data={tlab} theme={theme} />}
+          {tab === "players" && <PlayersTeams data={playersTeams} theme={theme} />}
+          {tab === "officiating" && <OfficiatingValue apps={apps} overview={overview} theme={theme} />}
         </main>
       )}
 

@@ -114,7 +114,7 @@ export function OverviewGuide({ overview, onNavigate }: OverviewGuideProps) {
 
           <div
             style={{
-              background: "#FAF8F4",
+              background: "var(--bg-inset)",
               border: "1px solid var(--border-hairline)",
               borderRadius: 2,
               padding: "14px 16px",
@@ -288,7 +288,7 @@ export function OverviewGuide({ overview, onNavigate }: OverviewGuideProps) {
               key={m.id}
               style={{
                 border: "1px solid var(--border-hairline)",
-                background: "#FAF8F4",
+                background: "var(--bg-inset)",
                 borderRadius: 2,
                 padding: "16px 18px",
                 display: "flex",
