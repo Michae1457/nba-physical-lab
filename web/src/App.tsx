@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { DetectorLab } from "./components/DetectorLab";
 import { FilmRoom } from "./components/FilmRoom";
 import { OfficiatingValue } from "./components/OfficiatingValue";
+import { OverviewGuide, type AppTabId } from "./components/OverviewGuide";
 import { PlayersTeams } from "./components/PlayersTeams";
 import type {
   ApplicationsData,
@@ -11,9 +12,8 @@ import type {
   ThresholdLabData,
 } from "./types";
 
-type TabId = "film" | "lab" | "players" | "officiating";
-
-const TABS: { id: TabId; label: string }[] = [
+const TABS: { id: AppTabId; label: string }[] = [
+  { id: "overview", label: "Overview" },
   { id: "film", label: "Film Room" },
   { id: "lab", label: "Detector Lab" },
   { id: "players", label: "Players & Teams" },
@@ -21,7 +21,7 @@ const TABS: { id: TabId; label: string }[] = [
 ];
 
 export function App() {
-  const [tab, setTab] = useState<TabId>("film");
+  const [tab, setTab] = useState<AppTabId>("overview");
   const [overview, setOverview] = useState<OverviewData | null>(null);
   const [clips, setClips] = useState<FeaturedClip[] | null>(null);
   const [tlab, setTlab] = useState<ThresholdLabData | null>(null);
@@ -128,6 +128,7 @@ export function App() {
 
       {overview && clips && tlab && playersTeams && apps && (
         <main>
+          {tab === "overview" && <OverviewGuide overview={overview} onNavigate={setTab} />}
           {tab === "film" && <FilmRoom clips={clips} />}
           {tab === "lab" && <DetectorLab data={tlab} />}
           {tab === "players" && <PlayersTeams data={playersTeams} />}

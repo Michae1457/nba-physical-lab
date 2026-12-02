@@ -196,6 +196,7 @@ body {
 .tag {
   display: inline-flex;
   align-items: center;
+  white-space: nowrap;
   padding: 2px 7px;
   border-radius: 2px;
   font-family: var(--font-mono);
