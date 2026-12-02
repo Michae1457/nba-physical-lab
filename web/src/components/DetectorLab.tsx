@@ -137,28 +137,20 @@ export function DetectorLab({ data, theme }: DetectorLabProps) {
     );
   }, [data.sweepGrid, speedT, usePace]);
 
-  const isDark = theme.id === "arena" || theme.id === "chalkboard";
-
   // Color scale for heatmap
   const cellColor = (cell: SweepCell | undefined) => {
     if (!cell) return theme.barTrack;
     if (heatMetric === "manualF1") {
       const t = Math.max(0, Math.min(1, (cell.manualF1 - 0.65) / 0.35));
-      return isDark
-        ? `rgba(56, 189, 248, ${0.12 + t * 0.52})`
-        : `rgba(29, 78, 137, ${0.15 + t * 0.78})`;
+      return `rgba(0, 82, 155, ${0.14 + t * 0.78})`;
     }
     if (heatMetric === "foulRecall") {
       const t = Math.max(0, Math.min(1, (cell.foulRecall - 0.5) / 0.45));
-      return isDark
-        ? `rgba(255, 90, 54, ${0.14 + t * 0.56})`
-        : `rgba(196, 69, 43, ${0.15 + t * 0.78})`;
+      return `rgba(200, 16, 46, ${0.14 + t * 0.78})`;
     }
     const maxN = Math.max(1, ...sliceRows.map((r) => r.nContacts));
     const t = cell.nContacts / maxN;
-    return isDark
-      ? `rgba(238, 242, 246, ${0.08 + t * 0.36})`
-      : `rgba(20, 22, 24, ${0.08 + t * 0.65})`;
+    return `rgba(13, 21, 38, ${0.08 + t * 0.65})`;
   };
 
   return (
@@ -419,14 +411,13 @@ export function DetectorLab({ data, theme }: DetectorLabProps) {
                           background: cellColor(cell),
                           border: isSel ? `2px solid ${theme.inkPrimary}` : `1px solid ${theme.chartBg}`,
                           fontWeight: isSel ? 700 : 500,
-                          color: isDark
-                            ? theme.inkPrimary
-                            : cell &&
-                                ((heatMetric === "manualF1" && cell.manualF1 > 0.85) ||
-                                  (heatMetric === "foulRecall" && cell.foulRecall > 0.72) ||
-                                  (heatMetric === "nContacts" && cell.nContacts > 1400))
+                          color:
+                            cell &&
+                            ((heatMetric === "manualF1" && cell.manualF1 > 0.85) ||
+                              (heatMetric === "foulRecall" && cell.foulRecall > 0.72) ||
+                              (heatMetric === "nContacts" && cell.nContacts > 1400))
                               ? "#FFFFFF"
-                              : "#141618",
+                              : theme.inkPrimary,
                         }}
                       >
                         {disp}

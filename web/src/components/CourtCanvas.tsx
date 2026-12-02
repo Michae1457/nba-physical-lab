@@ -292,9 +292,6 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons, theme }: 
             ? theme.teamHomeOther
             : theme.teamAwayOther;
 
-      const darkLabel =
-        (theme.id === "chalkboard" && isActor) || (theme.id === "arena" && isA);
-
       ctx.save();
       ctx.globalAlpha = isActor ? 1.0 : 0.78;
       ctx.fillStyle = fill;
@@ -303,12 +300,12 @@ export function CourtCanvas({ clip, frameIdx, zoomMode, showSkeletons, theme }: 
       ctx.fill();
 
       ctx.lineWidth = isActor ? 2 : 1;
-      ctx.strokeStyle = theme.id === "arena" || theme.id === "chalkboard" ? theme.courtFloor : "#FFFFFF";
+      ctx.strokeStyle = "#FFFFFF";
       ctx.stroke();
 
       const jersey = clip.roster[String(pid)]?.jersey || "";
       if (jersey) {
-        ctx.fillStyle = darkLabel ? "#0B0F17" : "#FFFFFF";
+        ctx.fillStyle = "#FFFFFF";
         ctx.font = `600 ${Math.max(8.5, Math.round(discR * 0.95))}px "IBM Plex Mono", monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
